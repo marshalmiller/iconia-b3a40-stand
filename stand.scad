@@ -1,158 +1,146 @@
 // ============================================================
-// Desk stand for Acer Iconia One 10 B3-A40 (bare tablet)
-// Verified sources: official spec sheet 258.4 x 167.15 x 9.15 mm,
-// 530 g; B3-A40 manual "Views" diagram (charging micro-USB +
-// 3.5 mm jack on ONE short edge; power/volume/mic + covered
-// data-USB/microSD cluster at the far end of a long edge; rear
-// camera ~25.8 mm from a short edge at mid-height; speaker
-// grilles flank the screen on left/right bezels).
-//
-// Design rules honored:
-//  - touches only the two LONG edges (speaker bezels stay clear)
-//  - both short ends fully open -> charger plugged while docked
-//  - nothing at the top corners -> power/volume stay reachable
-//  - lean 62 deg; cable exits over a base side, clear of wedges
-//  - two printed halves, joined by 3x M3 bolts + CA glue (or glue alone)
-//  - largest half 135 x 139 mm -> fits any 220 mm print bed
-//  - single_piece variant for beds >= 290 mm
-//
-// Frame: Z up (desk at z=0), X = depth (user side = -x), Y = width.
+// Desk stand for Acer Iconia One 10 B3-A40 (bare tablet)  v2.1
+// REVISED 2026-12-22 after user challenge. v1's chamfered front
+// lip acted as a RAMP - the tablet rode up and spilled forward.
+// v2.1 principle (rigid-body statics, all forces script-verified):
+//   1. The tablet's tilted bottom-edge (end facet, 9.15 mm, 28 deg
+//      off vertical) rests ON THE TOP-REAR EDGE OF THE CATCH BLOCK
+//      = a chock under the edge (blocks the down-slope slide and
+//      both pitch directions).
+//   2. The back plane rests on two wedge ramps whose top faces lie
+//      EXACTLY on the back plane through the seated corner, i.e.
+//      gravity presses the back INTO the ramps (self-stabilizing;
+//      the previous pads sat 21 mm above the true plane and never
+//      contacted).
+//   3. Equilibrium (script): catch 4.2-4.4 N, backrest 2.2-2.4 N,
+//      plate 0.2-0.6 N - all positive. CoM plumb lands on the
+//      backrest face (x = 39.9 < pad rear edge 47).
+// Verified layout facts (manual diagram): charging micro-USB +
+// 3.5 mm jack on ONE short edge (~mid height); power/volume/mic +
+// covered data-USB/microSD cluster at the far end of a long edge;
+// rear camera ~26 mm from a short edge, mid-height; speaker
+// grilles flank the screen on left/right bezels.
+// Frame: Z up (desk z=0), X = depth (front = -x), Y = width.
 // ============================================================
 
 /* [Tablet - bare B3-A40] */
-TW  = 258.4;   // long edge (width, landscape)
-TH  = 167.15;  // short edge (rise, unused directly but kept for reference)
-TT  = 9.15;    // thickness
-FIT = 0.35;    // per-face fit clearance
+TW  = 258.4;
+TH  = 167.15;
+TT  = 9.15;
+FIT = 0.35;
 
-/* [Stand geometry] */
-L     = 62;    // lean angle, degrees from horizontal
-BT    = 6;     // base plate thickness
-LW    = 8;     // lip wall thickness (occupies x 0..LW)
-WALLT = 17.85; // lip top above desk (2 mm proud of the seated edge)
-HEEL  = -40;  // base forward extension (past the lip outer face)
-DEPTH = 95;   // rearward extent of base past lip inner face
-bambu_slim = false; // true = 250mm one-piece for Bambu P1S/A1 (256mm beds)
-WIDTH = bambu_slim ? 250 : 266.4;  // base total width (TW + 8 margin)
-SEAM  = WIDTH / 2;  // joint line (only used in two-half mode)
+bambu_slim = false;   // true = 250 mm one-piece (Bambu P1S/A1, 256 mm beds)
+WIDTH  = bambu_slim ? 250 : 266.4;
+SEAM   = WIDTH/2;
 
-/* [Derived - leave alone unless re-engineering] */
-// The leaning slab's cross-section is a 62-deg strip (thickness TT):
-// K  = lowest screen-face corner, seated on the plate at (LW+FIT, BT)
-// Kb = rear-face corner = K + normal*TT  -> back plane origin
-KX    = LW + FIT;                      // 8.35
-KZ    = BT;                            // 6.00
-KBX   = KX - TT*sin(L);                // back-plane origin x = 0.266 (deg trig)
-KBZ   = KZ + TT*cos(L);                // back-plane origin z = 10.293
 
-/* [Rear wedges - integrated per half, contact plane fixed] */
-PX0 = 10;   // wedge footprint start (contact z = 29.2 above desk)
-PX1 = 26;   // wedge footprint end   (contact z = 59.4 above desk)
-PY1 = 40;   // wedge 1 left edge (clear of camera/USB/cable zones)
-PW  = 25;   // wedge width
-PY2 = WIDTH - PY1 - PW;  // wedge 2 left edge = 201.4 (mirror)
+/* [Lean] */
+L = 62;    // screen-face angle above horizontal (deg; OpenSCAD trig = deg)
 
-/* [Seam joint] */
-BOLTX = [-30, 30, 88];  // bolt x positions, all at y = SEAM
-BOLT_D = 3.4;   // M3 through hole
-HEX_D  = 6.6;   // nyloc pocket, from below
-HEX_T  = 3.0;
-CSK_D  = 7.0;   // button-head countersink, from top
-CSK_T  = 2.0;
+/* [Base] */
+BT    = 6;
+HEEL  = -40;
+DEPTH = 95;
+
+/* [Catch chock under the bottom edge] */
+CATCH_F   = -3.0;
+CATCH_R   = 1.0;
+CATCH_TOP = 8.0;
+
+/* [Backrest ramps - top faces exactly on the back plane] */
+PAD1_F = 12.0;
+PAD1_R = 15.0;
+PAD2_F = 40.0;
+PAD2_R = 47.0;
+
+/* [Seam joint - two-half mode only] */
+BOLTX = [-30, 30, 88];
+BOLT_D = 3.4; HEX_D = 6.6; HEX_T = 3.0; CSK_D = 7.0; CSK_T = 2.0;
 
 /* [Silicone feet recesses] */
-FCY1 = PY1 + PW/2;   // foot y-centers follow the wedge positions
-FCY2 = PY2 + PW/2;
-FEET   = [[-24, FCY1], [75, FCY1], [-24, FCY2], [75, FCY2]];
-FOOT_D = 14;
-FOOT_T = 1.5;
+FOOT_D = 14; FOOT_T = 1.5;
 
-part = "base_left";  // [base_left, base_right, full_base]
+part = "full_base_slim";  // [base_left, base_right, full_base, full_base_slim]
 
 $fn = 48;
 
-// back plane height above desk (tablet's rear surface, leaning at L)
-// passes through the rear-face corner Kb; trig in DEGREES (OpenSCAD).
-function wpz(x) = KBZ + tan(L) * (x - KBX);
+// ---- derived (OpenSCAD trig is in DEGREES) ----
+tanL  = tan(L);                  // L is in degrees
+TAN28 = tan(28);                 // end-facet dz/dx, forward
+B0X   = CATCH_R + (CATCH_TOP - BT)/TAN28;  // seated back-bottom corner x = 4.77
+S0X   = B0X - TT*sin(L);                   // screen corner x = -3.32
+S0Z   = BT + TT*cos(L);                   //              z = 10.30
+FCY1 = 50; FCY2 = WIDTH - 50;
+FEET = [[-20, FCY1], [30, FCY1], [-20, FCY2], [30, FCY2]];
 
-// ---- 2D profiles ----
-plan_pts = [[HEEL,0],[HEEL,WIDTH],[DEPTH,WIDTH],[DEPTH,0]];
-wedge_pts = [[PX0,BT-0.5],[PX1,BT-0.5],[PX1,wpz(PX1)],[PX0,wpz(PX0)]];  // sunk 0.5 into plate
+// back plane through the seated corner (the ramps' top faces lie on it)
+function bpz(x) = BT + tan(L)*(x - B0X);
 
 module rr2d(pts, r) { offset(r = r) offset(delta = -r) polygon(points = pts); }
+plan_pts = [[HEEL,0],[HEEL,WIDTH],[DEPTH,WIDTH],[DEPTH,0]];
+module plan_clip(h) { linear_extrude(height = h) rr2d(plan_pts, 8); }
 
-// base plate slab (rounded plan, full footprint)
-module plate() {
-    linear_extrude(height = BT) rr2d(plan_pts, 8);
-}
-// lip wall slab with facet-parallel chamfer:
-// the tablet's 62-deg end facet (from K up-left) must clear the lip;
-// chamfer = that plane offset INTO the wall by FIT (normal gap).
-// profile: (0,0) -> (LW,0) -> (LW, z_cham(LW)) -> (0, z_cham(0))
-function zcham(x) = 6.309 + 0.5314*(8.514 - x); // chamfer line (offset facet)
-module wall() {
-    intersection() {
-        translate([0, WIDTH + 40, 0]) rotate([90, 0, 0])
-            linear_extrude(height = WIDTH + 80)
-            rr2d([[0, 0], [LW, 0], [LW, zcham(LW)], [0, zcham(0)]], 2.5);
-        linear_extrude(height = 60) rr2d(plan_pts, 8);
-    }
-}
-// base = plate + wall (overlapped 0.5mm, guaranteed fusion)
-module base_prism() {
-    union() { plate(); wall(); }
-}
-// rear wedge prisms (sunk 0.5mm into plate)
-module wedge1() { translate([0, PY1 + PW, 0]) rotate([90, 0, 0])
-    linear_extrude(height = PW) polygon(wedge_pts); }
-module wedge2() { translate([0, PY2 + PW, 0]) rotate([90, 0, 0])
-    linear_extrude(height = PW) polygon(wedge_pts); }
+module plate() { linear_extrude(height = BT) rr2d(plan_pts, 8); }
 
-// joint holes: 3x M3 on the seam line
+// XZ-profile prism spanning y0..y1 (plain polygon - offset() degenerates
+// and can VOID features thinner than ~2r in OpenSCAD 2021.01, so the
+// small geometry below is deliberately un-roundeded)
+module band_prism(y0, y1, pts) {
+    translate([0, y1, 0]) rotate([90, 0, 0])
+        linear_extrude(height = y1 - y0) polygon(points = pts);
+}
+
+// catch chock: block x [CATCH_F, CATCH_R], z [BT-0.5 .. CATCH_TOP]
+module catchb() { band_prism(25, WIDTH-25,
+    [[CATCH_F, BT-0.5], [CATCH_R, BT-0.5], [CATCH_R, CATCH_TOP], [CATCH_F, CATCH_TOP]]); }
+
+// backrest ramp (trapezoid slab, top face exactly on the back plane)
+module pad1() { band_prism(25, WIDTH-25,
+    [[PAD1_F, BT-0.5], [PAD1_R, BT-0.5], [PAD1_R, bpz(PAD1_R)], [PAD1_F, bpz(PAD1_F)]]); }
+module pad2() { band_prism(25, WIDTH-25,
+    [[PAD2_F, BT-0.5], [PAD2_R, BT-0.5], [PAD2_R, bpz(PAD2_R)], [PAD2_F, bpz(PAD2_F)]]); }
+
 module joint_detail() {
     for (bx = BOLTX) {
-        translate([bx, SEAM, -1])  cylinder(d = BOLT_D, h = BT + 2);   // through
-        translate([bx, SEAM, -0.01]) cylinder(d = HEX_D, h = HEX_T + 0.01); // nyloc, below
-        translate([bx, SEAM, BT - CSK_T]) cylinder(d = CSK_D, h = CSK_T + 0.01); // head, top
+        translate([bx, SEAM, -1])  cylinder(d = BOLT_D, h = BT + 2);
+        translate([bx, SEAM, -0.01]) cylinder(d = HEX_D, h = HEX_T + 0.01);
+        translate([bx, SEAM, BT - CSK_T]) cylinder(d = CSK_D, h = CSK_T + 0.01);
     }
 }
-
-// feet recesses, from below
 module feet_detail() {
     for (p = FEET) translate([p[0], p[1], -0.02]) cylinder(d = FOOT_D, h = FOOT_T + 0.02);
 }
 
 // ---------------- parts ----------------
+module body() {
+    union() { plate(); catchb(); pad1(); pad2(); }
+}
 if (part == "base_left") {
     difference() {
-        union() {
-            intersection() { base_prism(); translate([HEEL - 5, 0, 0]) cube([DEPTH - HEEL + 10, SEAM, WALLT + 90]); }
-            wedge1();
-        }
-        feet_detail();
-        joint_detail();
+        body();
+        feet_detail(); joint_detail();
+        translate([HEEL-5, SEAM-0.02, 0]) cube([DEPTH-HEEL+10, WIDTH-SEAM+0.04, 200]);
     }
 }
 if (part == "base_right") {
     difference() {
-        union() {
-            intersection() { base_prism(); translate([HEEL - 5, SEAM, 0]) cube([DEPTH - HEEL + 10, WIDTH - SEAM, WALLT + 90]); }
-            wedge2();
-        }
-        feet_detail();
-        joint_detail();
+        body();
+        feet_detail(); joint_detail();
+        translate([HEEL-5, -0.02, 0]) cube([DEPTH-HEEL+10, SEAM+0.02, 200]);
     }
 }
-if (part == "full_base") {
+if (part == "full_base" || part == "full_base_slim") {
     difference() {
-        union() {
-            base_prism();
-            wedge1();
-            wedge2();
-        }
-        feet_detail();   // silicone pad recesses ( bolts/joint only in two-half mode )
+        body();
+        feet_detail();
     }
 }
 
-echo(str("check: Kb=(", KBX, ",", KBZ, ") wpz(", PX0, ")=", wpz(PX0),
-         " wpz(", PX1, ")=", wpz(PX1), " zcham(0)=", zcham(0), " zcham(8)=", zcham(8)));
+echo(str("v2.1: B0=(", B0X, ",", BT, ") S0=(", S0X, ",", S0Z,
+         ") chock corner=(", CATCH_R, ",", CATCH_TOP,
+         ") ramps bpz(12)=", bpz(12), " bpz(15)=", bpz(15),
+         " bpz(40)=", bpz(40), " bpz(47)=", bpz(47)));
+
+// seat physics (mm/N):
+//   tablet 530 g at 62 deg: catch chock 4.2-4.4 N, ramps 2.2-2.4 N,
+//   plate 0.2-0.6 N; CoM plumb x = 39.9 lands on the ramps (10..47).

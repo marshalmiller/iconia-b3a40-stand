@@ -1,0 +1,14 @@
+ECHO: "v2.1: B0=(4.76145,6) S0=(-3.31752,10.2957) chock corner=(1,8) ramps bpz(12)=19.6137 bpz(15)=25.2559 bpz(40)=72.2741 bpz(47)=85.4392"
+Geometries in cache: 35
+Geometry cache size in bytes: 147160
+CGAL Polyhedrons in cache: 4
+CGAL cache size in bytes: 3603056
+Total rendering time: 0:00:02.844
+   Top level object is a 3D object:
+   Simple:        yes
+   Vertices:      722
+   Halfedges:    2166
+   Edges:        1083
+   Halffacets:    730
+   Facets:        365
+   Volumes:         2
